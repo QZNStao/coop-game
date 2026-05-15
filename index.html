@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>让我康康</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #FFF8E7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 420px;
+            background: #FFFFFF;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        }
+
+        .header {
+            background: #FF6B6B;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .image-section {
+            padding: 16px;
+            background: #FFF8E7;
+        }
+
+        .image-pair {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .image-card {
+            background: #FFFEF0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 3px solid #7EC8E3;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 160px;
+        }
+
+        .card-emoji {
+            font-size: 72px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .card-text {
+            font-size: 22px;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .card-blank {
+            display: inline-flex;
+            gap: 2px;
+            align-items: center;
+        }
+
+        .blank-line {
+            display: inline-block;
+            width: 28px;
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+
+        .arrow-divider {
+            text-align: center;
+            font-size: 20px;
+            color: #7EC8E3;
+        }
+
+        .guess-section {
+            padding: 0 16px 12px;
+        }
+
+        .mode-badge {
+            display: inline-block;
+            background: #FF6B6B;
+            color: #fff;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .hint-legend {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 10px;
+            font-size: 11px;
+            color: #888;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .legend-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+        .legend-box.green { background: #6AAA64; }
+        .legend-box.yellow { background: #C9B458; }
+        .legend-box.gray { background: #787C7E; }
+
+        .attempts-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .attempts-left {
+            display: flex;
+            gap: 3px;
+        }
+
+        .attempt-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #FF6B6B;
+            transition: all 0.3s;
+        }
+
+        .attempt-dot.used {
+            background: #DDD;
+        }
+
+        .attempts-count {
+            color: #FF6B6B;
+            font-weight: 700;
+        }
+
+        .guess-history {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .guess-row {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .guess-cell {
+            width: 40px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            border: 2px solid #D3D6DA;
+            transition: all 0.3s;
+            position: relative;
+            color: #fff;
+        }
+
+        .guess-cell.correct {
+            background: #6AAA64;
+            border-color: #6AAA64;
+            animation: flip 0.5s;
+        }
+
+        .guess-cell.present {
+            background: #C9B458;
+            border-color: #C9B458;
+            animation: flip 0.5s;
+        }
+
+        .guess-cell.absent {
+            background: #787C7E;
+            border-color: #787C7E;
+            animation: flip 0.5s;
+        }
+
+        .guess-cell .pinyin {
+            position: absolute;
+            bottom: 1px;
+            font-size: 8px;
+            font-weight: 400;
+            opacity: 0.85;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateX(0); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0); }
+        }
+
+        .chinese-input-area {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+            padding: 0 16px;
+        }
+
+        .chinese-input {
+            flex: 1;
+            height: 44px;
+            border: 2px solid #D3D6DA;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.2s;
+            max-width: 200px;
+        }
+
+        .chinese-input:focus {
+            border-color: #FF6B6B;
+        }
+
+        .submit-btn {
+            height: 44px;
+            padding: 0 20px;
+            background: #FF6B6B;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #FF5252;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tools-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-top: 1px solid #F0F0F0;
+            background: #FAFAFA;
+        }
+
+        .tool-btn {
+            padding: 7px 16px;
+            background: #fff;
+            border: 1px solid #E0E0E0;
+            border-radius: 18px;
+            color: #333;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tool-btn:hover {
+            background: #FF6B6B;
+            color: #fff;
+            border-color: #FF6B6B;
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .online-panel {
+            display: none;
+            padding: 16px;
+            background: #F5F5F5;
+            border-top: 1px solid #E0E0E0;
+        }
+
+        .online-panel.show {
+            display: block;
+        }
+
+        .online-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .room-input {
+            width: 100%;
+            height: 40px;
+            border: 2px solid #D3D6DA;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            outline: none;
+        }
+
+        .room-input:focus {
+            border-color: #FF6B6B;
+        }
+
+        .online-btn {
+            width: 100%;
+            height: 40px;
+            background: #FF6B6B;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .online-btn:hover {
+            background: #FF5252;
+        }
+
+        .online-status {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+        }
+
+        .player-list {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .player-tag {
+            background: #fff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            border: 1px solid #E0E0E0;
+        }
+
+        .player-tag.me {
+            background: #FF6B6B;
+            color: #fff;
+            border-color: #FF6B6B;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 28px 22px;
+            text-align: center;
+            max-width: 340px;
+            width: 100%;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            animation: slideUp 0.3s;
+        }
+
+        .modal-emoji {
+            font-size: 64px;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .modal-subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .modal-answer {
+            font-size: 26px;
+            font-weight: 800;
+            color: #FF6B6B;
+            margin-bottom: 6px;
+        }
+
+        .modal-explain {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            background: #FF6B6B;
+            color: #fff;
+            border: none;
+            padding: 11px 36px;
+            border-radius: 22px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .modal-btn:hover {
+            background: #FF5252;
+            transform: scale(1.02);
+        }
+
+        .modal-btn.secondary {
+            background: #F5F5F5;
+            color: #333;
+            margin-top: 6px;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .star {
+            font-size: 28px;
+            transition: all 0.3s;
+            filter: grayscale(1);
+        }
+
+        .star.active {
+            filter: grayscale(0);
+            animation: starPop 0.4s;
+        }
+
+        @keyframes starPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        .guess-history::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .guess-history::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .guess-history::-webkit-scrollbar-thumb {
+            background: #E0E0E0;
+            border-radius: 2px;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .menu-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 40px 28px;
+            text-align: center;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .menu-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #FF6B6B;
+            margin-bottom: 8px;
+        }
+
+        .menu-subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 28px;
+        }
+
+        .menu-btn {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-btn.primary {
+            background: #FF6B6B;
+            color: #fff;
+        }
+
+        .menu-btn.primary:hover {
+            background: #FF5252;
+            transform: scale(1.02);
+        }
+
+        .menu-btn.secondary {
+            background: #F5F5F5;
+            color: #333;
+        }
+
+        .menu-btn.secondary:hover {
+            background: #E8E8E8;
+        }
+
+        .menu-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #F0F0F0;
+        }
+
+        .menu-stat {
+            text-align: center;
+        }
+
+        .menu-stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #FF6B6B;
+        }
+
+        .menu-stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+<!--
+============================================
+GitHub Pages 部署指南
+============================================
+1. 创建GitHub仓库（公开/私有均可）
+2. 将此文件重命名为 index.html
+3. 上传到仓库根目录
+4. Settings -> Pages -> Source: Deploy from a branch -> 选择 main 分支 /(root)
+5. 访问 https://your-username.github.io/your-repo-name/
+
+注意：
+- 所有资源均为内联，无需额外文件
+- localStorage在HTTPS环境下正常工作
+- 无需配置base路径（单文件无外部引用）
+============================================
+-->
+<base target="_blank">
+</head>
+<body>
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-box">
+            <div style="font-size: 64px; margin-bottom: 8px;">👀</div>
+            <div class="menu-title">让我康康</div>
+            <div class="menu-subtitle">看图猜谐音 · 100题挑战</div>
+            <button class="menu-btn primary" onclick="startSingleGame()">🎮 单人挑战</button>
+            <button class="menu-btn secondary" onclick="showOnlineMenu()">👥 联机对战</button>
+            <button class="menu-btn secondary" onclick="showHowToPlay()">📖 玩法说明</button>
+            <div class="menu-stats">
+                <div class="menu-stat">
+                    <div class="menu-stat-value" id="menuBestScore">0</div>
+                    <div class="menu-stat-label">最高分</div>
+                </div>
+                <div class="menu-stat">
+                    <div class="menu-stat-value" id="menuTotalSolved">0</div>
+                    <div class="menu-stat-label">已解谜</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer" style="display: none;">
+        <div class="header">
+            <div class="logo">
+                <span class="logo-icon">👀</span>
+                <span class="logo-text">让我康康</span>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span>🏆</span>
+                    <span id="levelDisplay">第1题</span>
+                </div>
+                <div class="stat-item">
+                    <span>⭐</span>
+                    <span id="scoreDisplay">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="image-section">
+            <div style="text-align: center; margin-bottom: 8px;">
+                <span class="mode-badge" id="modeBadge">单人模式</span>
+            </div>
+            <div class="image-pair">
+                <div class="image-card" id="topCard">
+                    <div class="card-emoji" id="topEmoji">🐊</div>
+                    <div class="card-text" id="topText">这是鳄鱼</div>
+                </div>
+                <div class="arrow-divider">⬇️</div>
+                <div class="image-card" id="bottomCard">
+                    <div class="card-emoji" id="bottomEmoji">🐊🫂</div>
+                    <div class="card-text" id="bottomText">
+                        这是<span class="card-blank" id="blankArea"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="guess-section">
+            <div class="hint-legend">
+                <div class="legend-item">
+                    <div class="legend-box green"></div>
+                    <span>正确</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box yellow"></div>
+                    <span>位置不对</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box gray"></div>
+                    <span>不存在</span>
+                </div>
+            </div>
+
+            <div class="attempts-info">
+                <div class="attempts-left" id="attemptsDots"></div>
+                <span>剩余 <span class="attempts-count" id="attemptsCount">8</span> 次机会</span>
+            </div>
+
+            <div class="guess-history" id="guessHistory"></div>
+        </div>
+
+        <div class="chinese-input-area">
+            <input type="text" class="chinese-input" id="chineseInput" placeholder="输入中文答案" maxlength="10" autocomplete="off">
+            <button class="submit-btn" onclick="submitChineseGuess()">确认</button>
+        </div>
+
+        <div class="tools-bar">
+            <button class="tool-btn" onclick="showHint()" id="hintBtn">
+                <span>💡</span>
+                <span>提示</span>
+            </button>
+            <button class="tool-btn" onclick="clearChineseInput()">
+                <span>🗑️</span>
+                <span>清空</span>
+            </button>
+            <button class="tool-btn" onclick="shareGame()">
+                <span>📤</span>
+                <span>分享</span>
+            </button>
+            <button class="tool-btn" onclick="backToMenu()">
+                <span>🏠</span>
+                <span>菜单</span>
+            </button>
+        </div>
+
+        <div class="online-panel" id="onlinePanel">
+            <div class="online-title">👥 联机对战</div>
+            <input type="text" class="room-input" id="roomIdInput" placeholder="输入房间号（或留空创建房间）">
+            <input type="text" class="room-input" id="playerNameInput" placeholder="输入你的名字">
+            <button class="online-btn" onclick="joinRoom()">加入/创建房间</button>
+            <div class="online-status" id="onlineStatus">未连接</div>
+            <div class="player-list" id="playerList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="winModal">
+        <div class="modal-box">
+            <div class="modal-emoji">🎉</div>
+            <div class="modal-title">回答正确！</div>
+            <div class="stars">
+                <span class="star" id="star1">⭐</span>
+                <span class="star" id="star2">⭐</span>
+                <span class="star" id="star3">⭐</span>
+            </div>
+            <div class="modal-answer" id="winAnswer"></div>
+            <div class="modal-explain" id="winExplain"></div>
+            <button class="modal-btn" onclick="nextLevel()">下一题</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loseModal">
+        <div class="modal-box">
+            <div class="modal-emoji">😅</div>
+            <div class="modal-title">机会用完了</div>
+            <div class="modal-subtitle">正确答案是...</div>
+            <div class="modal-answer" id="loseAnswer"></div>
+            <div class="modal-explain" id="loseExplain"></div>
+            <button class="modal-btn" onclick="retryLevel()">再试一次</button>
+            <button class="modal-btn secondary" onclick="showAnswerThenNext()">查看答案并跳过</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="completeModal">
+        <div class="modal-box">
+            <div class="modal-emoji">🏆</div>
+            <div class="modal-title">挑战完成！</div>
+            <div class="modal-subtitle">本轮挑战结束</div>
+            <div class="modal-explain" id="finalScore"></div>
+            <button class="modal-btn" onclick="restartGame()">再来一轮</button>
+            <button class="modal-btn secondary" onclick="backToMenu()">返回菜单</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="hintModal">
+        <div class="modal-box">
+            <div class="modal-emoji">💡</div>
+            <div class="modal-title">提示</div>
+            <div class="modal-subtitle" id="hintText"></div>
+            <button class="modal-btn" onclick="closeHintModal()">知道了</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="howToPlayModal">
+        <div class="modal-box">
+            <div class="modal-emoji">📖</div>
+            <div class="modal-title">玩法说明</div>
+            <div class="modal-explain" style="text-align: left;">
+                1. 观察上下两张图，上图是原物，下图是谐音变化<br><br>
+                2. 在输入框中<strong>直接输入中文答案</strong><br><br>
+                3. 有8次猜测机会，每次猜测后会显示颜色提示：<br>
+                &nbsp;&nbsp;🟢 绿色 = 字正确且位置正确<br>
+                &nbsp;&nbsp;🟡 黄色 = 字存在但位置不对<br>
+                &nbsp;&nbsp;⚫ 灰色 = 字不存在<br><br>
+                4. 剩余次数越多，得分越高！
+            </div>
+            <button class="modal-btn" onclick="closeHowToPlay()">开始游戏</button>
+        </div>
+    </div>
+
+    <script>
+
+        // ===== 100题成语题库 =====
+const allLevels = [
+    { topEmoji: "🐊", topText: "这是鳄鱼", bottomEmoji: "🐊🫂", answer: "恶有恶报", explanation: "🐊 = 鳄（恶），两只鳄鱼拥抱 = 恶有恶报", hintChar: "恶", len: 4 },
+    { topEmoji: "🪳", topText: "这是小强", bottomEmoji: "🪳🤝🪳", answer: "强强联手", explanation: "🪳 = 小强，两只联手 = 强强联手", hintChar: "强", len: 4 },
+    { topEmoji: "🦟", topText: "这是蚊子", bottomEmoji: "🦟📄🦟📄", answer: "文质彬彬", explanation: "🦟 = 蚊（文），📄 = 纸（质）→ 文质彬彬", hintChar: "文", len: 4 },
+    { topEmoji: "🐱", topText: "这是猫", bottomEmoji: "🐱😢🐭", answer: "猫哭老鼠", explanation: "🐱 = 猫，😢 = 哭，🐭 = 老鼠 → 猫哭老鼠", hintChar: "猫", len: 4 },
+    { topEmoji: "🐶", topText: "这是狗", bottomEmoji: "🐶🙅🍐", answer: "狗不理", explanation: "🐶 = 狗，🙅 = 不，🍐 = 理（梨）→ 狗不理", hintChar: "狗", len: 3 },
+    { topEmoji: "🐮", topText: "这是牛", bottomEmoji: "🐮🔪🔪", answer: "牛刀小试", explanation: "🐮 = 牛，🔪 = 刀，小试 = 小试 → 牛刀小试", hintChar: "牛", len: 4 },
+    { topEmoji: "🐷", topText: "这是猪", bottomEmoji: "🐷🔗🧱", answer: "珠联璧合", explanation: "🐷 = 猪（珠），🔗 = 联，🧱 = 璧（壁）→ 珠联璧合", hintChar: "珠", len: 4 },
+    { topEmoji: "🐑", topText: "这是羊", bottomEmoji: "🐑👁️🌬️", answer: "扬眉吐气", explanation: "🐑 = 羊（扬），👁️ = 眉（眼），🌬️ = 气 → 扬眉吐气", hintChar: "扬", len: 4 },
+    { topEmoji: "🐍", topText: "这是蛇", bottomEmoji: "🐍🚪🚪", answer: "舍己为人", explanation: "🐍 = 蛇（舍），🚪 = 门（己）→ 舍己为人", hintChar: "舍", len: 4 },
+    { topEmoji: "🐯", topText: "这是虎", bottomEmoji: "🐯🧠🐍", answer: "虎头蛇尾", explanation: "🐯 = 虎头，🧠 = 尾（脑谐音）→ 虎头蛇尾", hintChar: "虎", len: 4 },
+    { topEmoji: "🐰", topText: "这是兔", bottomEmoji: "🐰💀🦊😢", answer: "兔死狐悲", explanation: "🐰 = 兔，💀 = 死，🦊 = 狐，😢 = 悲 → 兔死狐悲", hintChar: "兔", len: 4 },
+    { topEmoji: "🐴", topText: "这是马", bottomEmoji: "🐴🏁🏆", answer: "马到成功", explanation: "🐴 = 马，🏁 = 到（终点），🏆 = 成功 → 马到成功", hintChar: "马", len: 4 },
+    { topEmoji: "🐟", topText: "这是鱼", bottomEmoji: "🐟🎵🔄", answer: "余音绕梁", explanation: "🐟 = 鱼（余），🎵 = 音，🔄 = 绕 → 余音绕梁", hintChar: "余", len: 4 },
+    { topEmoji: "🦀", topText: "这是蟹", bottomEmoji: "🦀🙏🙏", answer: "谢天谢地", explanation: "🦀 = 蟹（谢），🙏 = 谢 → 谢天谢地", hintChar: "谢", len: 4 },
+    { topEmoji: "🦆", topText: "这是鸭", bottomEmoji: "🦆🤐🔇", answer: "鸦雀无声", explanation: "🦆 = 鸭（鸦），🤐 = 雀（静），🔇 = 无声 → 鸦雀无声", hintChar: "鸦", len: 4 },
+    { topEmoji: "🐔", topText: "这是鸡", bottomEmoji: "🐔❄️🥶", answer: "饥寒交迫", explanation: "🐔 = 鸡（饥），❄️ = 寒，🥶 = 迫 → 饥寒交迫", hintChar: "饥", len: 4 },
+    { topEmoji: "🐸", topText: "这是蛙", bottomEmoji: "🐸❤️💭", answer: "挖空心思", explanation: "🐸 = 蛙（挖），❤️ = 空（心），💭 = 思 → 挖空心思", hintChar: "挖", len: 4 },
+    { topEmoji: "🐝", topText: "这是蜂", bottomEmoji: "🐝🌧️⛵", answer: "风雨同舟", explanation: "🐝 = 蜂（风），🌧️ = 雨，⛵ = 舟 → 风雨同舟", hintChar: "风", len: 4 },
+    { topEmoji: "🐌", topText: "这是蜗牛", bottomEmoji: "🐌💪💪", answer: "我牛故我在", explanation: "🐌 = 蜗（我），💪 = 牛 → 我牛故我在", hintChar: "我", len: 5 },
+    { topEmoji: "🦅", topText: "这是鹰", bottomEmoji: "🦅🤝😫", answer: "应接不暇", explanation: "🦅 = 鹰（应），🤝 = 接，😫 = 不暇 → 应接不暇", hintChar: "应", len: 4 },
+    { topEmoji: "🍎", topText: "这是苹果", bottomEmoji: "🍎👣☁️", answer: "平步青云", explanation: "🍎 = 苹（平），👣 = 步，☁️ = 青云 → 平步青云", hintChar: "平", len: 4 },
+    { topEmoji: "🍌", topText: "这是香蕉", bottomEmoji: "🍌🤝🌍", answer: "相交满天下", explanation: "🍌 = 蕉（交），🤝 = 相，🌍 = 天下 → 相交满天下", hintChar: "交", len: 5 },
+    { topEmoji: "🍉", topText: "这是西瓜", bottomEmoji: "🍉👑💎", answer: "稀世之宝", explanation: "🍉 = 西（稀），👑 = 世（宝），💎 = 宝 → 稀世之宝", hintChar: "稀", len: 4 },
+    { topEmoji: "🍇", topText: "这是葡萄", bottomEmoji: "🍇🏃💨", answer: "逃之夭夭", explanation: "🍇 = 葡（逃），🏃 = 之，💨 = 夭夭 → 逃之夭夭", hintChar: "逃", len: 4 },
+    { topEmoji: "🍓", topText: "这是草莓", bottomEmoji: "🍓😔😔", answer: "没精打采", explanation: "🍓 = 莓（没），😔 = 精（采）→ 没精打采", hintChar: "没", len: 4 },
+    { topEmoji: "🍒", topText: "这是樱桃", bottomEmoji: "🍒🦜🗣️", answer: "鹦鹉学舌", explanation: "🍒 = 樱（鹦），🦜 = 鹉（鸟），🗣️ = 学舌 → 鹦鹉学舌", hintChar: "鹦", len: 4 },
+    { topEmoji: "🍑", topText: "这是桃子", bottomEmoji: "🍑💨💨", answer: "桃之夭夭", explanation: "🍑 = 桃，💨 = 夭夭 → 桃之夭夭", hintChar: "桃", len: 4 },
+    { topEmoji: "🍍", topText: "这是菠萝", bottomEmoji: "🍍☁️☀️", answer: "拨云见日", explanation: "🍍 = 菠（拨），☁️ = 云，☀️ = 日 → 拨云见日", hintChar: "拨", len: 4 },
+    { topEmoji: "🥝", topText: "这是猕猴桃", bottomEmoji: "🥝🛤️↩️", answer: "迷途知返", explanation: "🥝 = 猕（迷），🛤️ = 途，↩️ = 返 → 迷途知返", hintChar: "迷", len: 4 },
+    { topEmoji: "🥑", topText: "这是牛油果", bottomEmoji: "🥑🗣️👅", answer: "油腔滑调", explanation: "🥑 = 牛（油），🗣️ = 腔，👅 = 滑调 → 油腔滑调", hintChar: "油", len: 4 },
+    { topEmoji: "🍅", topText: "这是番茄", bottomEmoji: "🍅⛰️⛰️", answer: "翻山越岭", explanation: "🍅 = 番（翻），⛰️ = 山 → 翻山越岭", hintChar: "翻", len: 4 },
+    { topEmoji: "🥕", topText: "这是胡萝卜", bottomEmoji: "🥕🗣️🗣️", answer: "胡言乱语", explanation: "🥕 = 胡，🗣️ = 言 → 胡言乱语", hintChar: "胡", len: 4 },
+    { topEmoji: "🌽", topText: "这是玉米", bottomEmoji: "🌳🌬️", answer: "玉树临风", explanation: "🌳 = 树（玉），🌬️ = 风 → 玉树临风", hintChar: "玉", len: 4 },
+    { topEmoji: "🌶️", topText: "这是辣椒", bottomEmoji: "🌶️😫😫", answer: "焦头烂额", explanation: "🌶️ = 辣（焦），😫 = 头（烂额）→ 焦头烂额", hintChar: "焦", len: 4 },
+    { topEmoji: "🍄", topText: "这是蘑菇", bottomEmoji: "🍄❓❓", answer: "模棱两可", explanation: "🍄 = 蘑（模），❓ = 棱（两可）→ 模棱两可", hintChar: "模", len: 4 },
+    { topEmoji: "🥜", topText: "这是花生", bottomEmoji: "🥜🗣️🗣️", answer: "花言巧语", explanation: "🥜 = 花，🗣️ = 言 → 花言巧语", hintChar: "花", len: 4 },
+    { topEmoji: "🌰", topText: "这是栗子", bottomEmoji: "🌰⚡👀", answer: "立竿见影", explanation: "🌰 = 栗（立），⚡ = 竿（杆），👀 = 见影 → 立竿见影", hintChar: "立", len: 4 },
+    { topEmoji: "🍞", topText: "这是面包", bottomEmoji: "🍞🍞🍞", answer: "面面俱到", explanation: "🍞 = 面，三个 = 面面俱到", hintChar: "面", len: 4 },
+    { topEmoji: "🥐", topText: "这是牛角包", bottomEmoji: "🥐🔄🌍", answer: "扭转乾坤", explanation: "🥐 = 牛（扭），🔄 = 转，🌍 = 乾坤 → 扭转乾坤", hintChar: "扭", len: 4 },
+    { topEmoji: "🥖", topText: "这是法棍", bottomEmoji: "🥖😡💪", answer: "发愤图强", explanation: "🥖 = 法（发），😡 = 愤，💪 = 图强 → 发愤图强", hintChar: "发", len: 4 },
+    { topEmoji: "🥯", topText: "这是贝果", bottomEmoji: "🥯💧⚔️", answer: "背水一战", explanation: "🥯 = 贝（背），💧 = 水，⚔️ = 战 → 背水一战", hintChar: "背", len: 4 },
+    { topEmoji: "🥞", topText: "这是煎饼", bottomEmoji: "🥞💎🪨", answer: "坚如磐石", explanation: "🥞 = 煎（坚），💎 = 如，🪨 = 磐石 → 坚如磐石", hintChar: "坚", len: 4 },
+    { topEmoji: "🧇", topText: "这是华夫饼", bottomEmoji: "🧇⚠️↔️", answer: "化险为夷", explanation: "🧇 = 华（化），⚠️ = 险，↔️ = 夷 → 化险为夷", hintChar: "化", len: 4 },
+    { topEmoji: "🧀", topText: "这是奶酪", bottomEmoji: "🧀🤔🤔", answer: "耐人寻味", explanation: "🧀 = 奶，🤔 = 耐（味）→ 耐人寻味", hintChar: "耐", len: 4 },
+    { topEmoji: "🍖", topText: "这是肉", bottomEmoji: "👁️🍖👶", answer: "肉眼凡胎", explanation: "👁️ = 眼，🍖 = 肉，👶 = 凡胎 → 肉眼凡胎", hintChar: "肉", len: 4 },
+    { topEmoji: "🔥", topText: "这是火", bottomEmoji: "🔥🌳🌸", answer: "火树银花", explanation: "🔥 = 火，🌳 = 树，🌸 = 银花 → 火树银花", hintChar: "火", len: 4 },
+    { topEmoji: "💧", topText: "这是水", bottomEmoji: "💧⬇️🪨", answer: "水落石出", explanation: "💧 = 水，⬇️ = 落，🪨 = 石 → 水落石出", hintChar: "水", len: 4 },
+    { topEmoji: "🌊", topText: "这是海", bottomEmoji: "🌊🌤️🈳", answer: "海阔天空", explanation: "🌊 = 海，🌤️ = 阔（天），🈳 = 空 → 海阔天空", hintChar: "海", len: 4 },
+    { topEmoji: "⛰️", topText: "这是山", bottomEmoji: "⛰️💧✨", answer: "山清水秀", explanation: "⛰️ = 山，💧 = 清，✨ = 秀 → 山清水秀", hintChar: "山", len: 4 },
+    { topEmoji: "🌲", topText: "这是树", bottomEmoji: "🌲👋🌬️", answer: "树大招风", explanation: "🌲 = 树，👋 = 招，🌬️ = 风 → 树大招风", hintChar: "树", len: 4 },
+    { topEmoji: "🌸", topText: "这是花", bottomEmoji: "🌸🧶🌸", answer: "花团锦簇", explanation: "🌸 = 花，🧶 = 团（锦），🌸 = 簇 → 花团锦簇", hintChar: "花", len: 4 },
+    { topEmoji: "🌙", topText: "这是月亮", bottomEmoji: "🌙⭐👁️", answer: "月明星稀", explanation: "🌙 = 月，⭐ = 明，👁️ = 稀（星）→ 月明星稀", hintChar: "月", len: 4 },
+    { topEmoji: "☀️", topText: "这是太阳", bottomEmoji: "☀️🙏🌑", answer: "阳奉阴违", explanation: "☀️ = 阳，🙏 = 奉，🌑 = 阴违 → 阳奉阴违", hintChar: "阳", len: 4 },
+    { topEmoji: "⭐", topText: "这是星星", bottomEmoji: "⭐♟️📦", answer: "星罗棋布", explanation: "⭐ = 星，♟️ = 罗（棋），📦 = 布 → 星罗棋布", hintChar: "星", len: 4 },
+    { topEmoji: "⚡", topText: "这是闪电", bottomEmoji: "⚡💡🪨", answer: "电光石火", explanation: "⚡ = 电，💡 = 光，🪨 = 石火 → 电光石火", hintChar: "电", len: 4 },
+    { topEmoji: "🌈", topText: "这是彩虹", bottomEmoji: "🌈👗👨‍👩‍👧", answer: "彩衣娱亲", explanation: "🌈 = 彩，👗 = 衣，👨‍👩‍👧 = 娱亲 → 彩衣娱亲", hintChar: "彩", len: 4 },
+    { topEmoji: "❄️", topText: "这是雪", bottomEmoji: "❄️🀄🔥", answer: "雪中送炭", explanation: "❄️ = 雪，🀄 = 中，🔥 = 炭（送炭）→ 雪中送炭", hintChar: "雪", len: 4 },
+    { topEmoji: "🌪️", topText: "这是风", bottomEmoji: "🌪️🌱👂", answer: "风吹草动", explanation: "🌪️ = 风，🌱 = 吹（草），👂 = 动 → 风吹草动", hintChar: "风", len: 4 },
+    { topEmoji: "🌧️", topText: "这是雨", bottomEmoji: "🌧️✅☀️", answer: "雨过天晴", explanation: "🌧️ = 雨，✅ = 过，☀️ = 天晴 → 雨过天晴", hintChar: "雨", len: 4 },
+    { topEmoji: "☁️", topText: "这是云", bottomEmoji: "☁️🚪🌫️", answer: "云开雾散", explanation: "☁️ = 云，🚪 = 开，🌫️ = 雾散 → 云开雾散", hintChar: "云", len: 4 },
+    { topEmoji: "🪨", topText: "这是石头", bottomEmoji: "🪨💥😱", answer: "石破天惊", explanation: "🪨 = 石，💥 = 破，😱 = 天惊 → 石破天惊", hintChar: "石", len: 4 },
+    { topEmoji: "🏔️", topText: "这是雪山", bottomEmoji: "🏔️➕❄️", answer: "雪上加霜", explanation: "🏔️ = 雪，➕ = 上，❄️ = 加（霜）→ 雪上加霜", hintChar: "雪", len: 4 },
+    { topEmoji: "🌋", topText: "这是火山", bottomEmoji: "🌋💧🈚", answer: "山穷水尽", explanation: "🌋 = 山，💧 = 穷（水），🈚 = 尽 → 山穷水尽", hintChar: "山", len: 4 },
+    { topEmoji: "🌅", topText: "这是日出", bottomEmoji: "🌅🆕🌙", answer: "日新月异", explanation: "🌅 = 日，🆕 = 新，🌙 = 月异 → 日新月异", hintChar: "日", len: 4 },
+    { topEmoji: "🌠", topText: "这是流星", bottomEmoji: "🌠✨🎨", answer: "流光溢彩", explanation: "🌠 = 流，✨ = 光，🎨 = 溢彩 → 流光溢彩", hintChar: "流", len: 4 },
+    { topEmoji: "🌍", topText: "这是地球", bottomEmoji: "🌍⌛🌤️", answer: "地久天长", explanation: "🌍 = 地，⌛ = 久，🌤️ = 天长 → 地久天长", hintChar: "地", len: 4 },
+    { topEmoji: "🌕", topText: "这是满月", bottomEmoji: "🌕🚚↩️", answer: "满载而归", explanation: "🌕 = 满，🚚 = 载，↩️ = 归 → 满载而归", hintChar: "满", len: 4 },
+    { topEmoji: "🌑", topText: "这是新月", bottomEmoji: "🌑🏠😭", answer: "新亭对泣", explanation: "🌑 = 新，🏠 = 亭，😭 = 对泣 → 新亭对泣", hintChar: "新", len: 4 },
+    { topEmoji: "🌌", topText: "这是银河", bottomEmoji: "🌌👘🍬", answer: "银装素裹", explanation: "🌌 = 银，👘 = 装，🍬 = 素裹 → 银装素裹", hintChar: "银", len: 4 },
+    { topEmoji: "🌄", topText: "这是日落", bottomEmoji: "🌄🌆🛤️", answer: "日暮途穷", explanation: "🌄 = 日，🌆 = 暮，🛤️ = 途穷 → 日暮途穷", hintChar: "日", len: 4 },
+    { topEmoji: "🌊", topText: "这是海浪", bottomEmoji: "🌊🌊🌊", answer: "滔滔不绝", explanation: "🌊 = 滔，三个 = 滔滔不绝", hintChar: "滔", len: 4 },
+    { topEmoji: "⛰️", topText: "这是高山", bottomEmoji: "⛰️⛰️⛰️", answer: "崇山峻岭", explanation: "⛰️ = 山，三个 = 崇山峻岭", hintChar: "崇", len: 4 },
+    { topEmoji: "🌸", topText: "这是桃花", bottomEmoji: "🌸🌸🌸", answer: "桃李满门", explanation: "🌸 = 桃，三个 = 桃李满门", hintChar: "桃", len: 4 },
+    { topEmoji: "🌲", topText: "这是松树", bottomEmoji: "🌲🌲🌲", answer: "松柏之茂", explanation: "🌲 = 松，三个 = 松柏之茂", hintChar: "松", len: 4 },
+    { topEmoji: "🍂", topText: "这是落叶", bottomEmoji: "🍂🍂🍂", answer: "落叶归根", explanation: "🍂 = 落，三个 = 落叶归根", hintChar: "落", len: 4 },
+    { topEmoji: "👘", topText: "这是屈原", bottomEmoji: "🌳👘👉", answer: "屈指可数", explanation: "屈原 = 屈，指着树 = 屈指可数", hintChar: "屈", len: 4 },
+    { topEmoji: "🫚", topText: "这是姜", bottomEmoji: "🫚❤️🫚", answer: "将心比心", explanation: "🫚 = 姜（将），❤️ = 比心 → 将心比心", hintChar: "将", len: 4 },
+    { topEmoji: "🍾", topText: "这是好酒", bottomEmoji: "❓🍾👋", answer: "好久不见", explanation: "🍾 = 好酒（好），❓ = 久，👋 = 不见 → 好久不见", hintChar: "好", len: 4 },
+    { topEmoji: "🫙", topText: "这是瓶子", bottomEmoji: "🫙😴😴", answer: "平心静气", explanation: "🫙 = 瓶（平），😴 = 静 → 平心静气", hintChar: "平", len: 4 },
+    { topEmoji: "👟", topText: "这是鞋", bottomEmoji: "👟🎵🤪", answer: "谐音怪诞", explanation: "👟 = 鞋（谐），🎵 = 音，🤪 = 怪诞 → 谐音怪诞", hintChar: "谐", len: 4 },
+    { topEmoji: "🧊", topText: "这是冰", bottomEmoji: "🧊🧊🧊", answer: "冰冻三尺", explanation: "🧊 = 冰，三个 = 冰冻三尺", hintChar: "冰", len: 4 },
+    { topEmoji: "🎃", topText: "这是南瓜", bottomEmoji: "🎃🎃🎃", answer: "难上加难", explanation: "🎃 = 南，三个 = 难上加难", hintChar: "难", len: 4 },
+    { topEmoji: "⭕", topText: "这是圆", bottomEmoji: "⭕⭕⭕", answer: "圆圆满满", explanation: "⭕ = 圆，三个 = 圆圆满满", hintChar: "圆", len: 4 },
+    { topEmoji: "🧊", topText: "这是冰块", bottomEmoji: "🧊💔💔", answer: "冰清玉洁", explanation: "🧊 = 冰，💔 = 清（心），💔 = 玉洁 → 冰清玉洁", hintChar: "冰", len: 4 },
+    { topEmoji: "🔥", topText: "这是火焰", bottomEmoji: "🔥🔥🔥", answer: "火冒三丈", explanation: "🔥 = 火，三个 = 火冒三丈", hintChar: "火", len: 4 },
+    { topEmoji: "💧", topText: "这是水滴", bottomEmoji: "💧💧💧", answer: "水滴石穿", explanation: "💧 = 水，三个 = 水滴石穿", hintChar: "水", len: 4 },
+    { topEmoji: "🌊", topText: "这是波涛", bottomEmoji: "🌊🌊🌊", answer: "波涛汹涌", explanation: "🌊 = 波，三个 = 波涛汹涌", hintChar: "波", len: 4 },
+    { topEmoji: "⛰️", topText: "这是山峰", bottomEmoji: "⛰️⛰️⛰️", answer: "峰回路转", explanation: "⛰️ = 峰，三个 = 峰回路转", hintChar: "峰", len: 4 },
+    { topEmoji: "🌸", topText: "这是梅花", bottomEmoji: "🌸🌸🌸", answer: "梅开二度", explanation: "🌸 = 梅，三个 = 梅开二度", hintChar: "梅", len: 4 },
+    { topEmoji: "🌲", topText: "这是柏树", bottomEmoji: "🌲🌲🌲", answer: "柏舟之誓", explanation: "🌲 = 柏，三个 = 柏舟之誓", hintChar: "柏", len: 4 },
+    { topEmoji: "🥚", topText: "这是皮蛋", bottomEmoji: "🥚🎤🎤", answer: "弹尽粮绝", explanation: "🥚 = 蛋（弹），🎤 = 唱（尽）→ 弹尽粮绝", hintChar: "弹", len: 4 },
+    { topEmoji: "🍗", topText: "这是鸡腿", bottomEmoji: "🍗❌🤏", answer: "机不可失", explanation: "🍗 = 鸡（机），❌ = 不，🤏 = 失 → 机不可失", hintChar: "机", len: 4 },
+    { topEmoji: "🥩", topText: "这是牛排", bottomEmoji: "🥩🌬️☁️", answer: "牛气冲天", explanation: "🥩 = 牛，🌬️ = 气，☁️ = 冲天 → 牛气冲天", hintChar: "牛", len: 4 },
+    { topEmoji: "🍔", topText: "这是汉堡", bottomEmoji: "🍔🌬️❄️", answer: "饱经风霜", explanation: "🍔 = 汉（饱），🌬️ = 经（风），❄️ = 霜 → 饱经风霜", hintChar: "饱", len: 4 },
+    { topEmoji: "🍟", topText: "这是薯条", bottomEmoji: "🍟🛤️↩️", answer: "殊途同归", explanation: "🍟 = 薯（殊），🛤️ = 途，↩️ = 同归 → 殊途同归", hintChar: "殊", len: 4 },
+    { topEmoji: "🍕", topText: "这是披萨", bottomEmoji: "🍕⭐🌙", answer: "披星戴月", explanation: "🍕 = 披，⭐ = 星，🌙 = 戴月 → 披星戴月", hintChar: "披", len: 4 },
+    { topEmoji: "🌭", topText: "这是热狗", bottomEmoji: "🌭🔥☁️", answer: "热火朝天", explanation: "🌭 = 热，🔥 = 火，☁️ = 朝天 → 热火朝天", hintChar: "热", len: 4 },
+    { topEmoji: "🥪", topText: "这是三明治", bottomEmoji: "🥪🤐🤐", answer: "三缄其口", explanation: "🥪 = 三，🤐 = 缄（封口）→ 三缄其口", hintChar: "三", len: 4 },
+    { topEmoji: "🌯", topText: "这是卷饼", bottomEmoji: "🌯🔄🔄", answer: "卷土重来", explanation: "🌯 = 卷，🔄 = 重来 → 卷土重来", hintChar: "卷", len: 4 },
+    { topEmoji: "🥟", topText: "这是饺子", bottomEmoji: "🥟🔄➡️", answer: "矫枉过正", explanation: "🥟 = 饺（矫），🔄 = 枉，➡️ = 过正 → 矫枉过正", hintChar: "矫", len: 4 }
+];
+
+let gameLevels = [];
+        let currentLevelIndex = 0;
+        let score = 0;
+        let guessHistory = [];
+        let attemptsLeft = 8;
+        let usedHint = false;
+        let totalSolved = 0;
+        let bestScore = 0;
+        let gameMode = 'single';
+
+        function initGame() {
+            loadProgress();
+            updateMenuStats();
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('kangkang_game');
+            if (saved) {
+                const data = JSON.parse(saved);
+                totalSolved = data.totalSolved || 0;
+                bestScore = data.bestScore || 0;
+            }
+        }
+
+        function saveProgress() {
+            localStorage.setItem('kangkang_game', JSON.stringify({
+                totalSolved: totalSolved,
+                bestScore: bestScore
+            }));
+        }
+
+        function updateMenuStats() {
+            document.getElementById('menuBestScore').textContent = bestScore;
+            document.getElementById('menuTotalSolved').textContent = totalSolved;
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function startSingleGame() {
+            gameMode = 'single';
+            gameLevels = shuffleArray(allLevels).slice(0, 20);
+            currentLevelIndex = 0;
+            score = 0;
+
+            document.getElementById('menuOverlay').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('modeBadge').textContent = '单人挑战';
+            document.getElementById('onlinePanel').classList.remove('show');
+
+            renderLevel();
+            updateAttempts();
+        }
+
+        function showOnlineMenu() {
+            document.getElementById('menuOverlay').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('modeBadge').textContent = '联机模式';
+            document.getElementById('onlinePanel').classList.add('show');
+            gameMode = 'online';
+        }
+
+        function showHowToPlay() {
+            document.getElementById('howToPlayModal').classList.add('show');
+        }
+
+        function closeHowToPlay() {
+            document.getElementById('howToPlayModal').classList.remove('show');
+        }
+
+        function backToMenu() {
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('menuOverlay').style.display = 'flex';
+            document.getElementById('onlinePanel').classList.remove('show');
+            updateMenuStats();
+        }
+
+        // ===== 联机模式 =====
+        let roomId = '';
+        let playerName = '';
+
+        function joinRoom() {
+            roomId = document.getElementById('roomIdInput').value || generateRoomId();
+            playerName = document.getElementById('playerNameInput').value || '玩家' + Math.floor(Math.random() * 1000);
+
+            document.getElementById('onlineStatus').textContent = '已加入房间: ' + roomId;
+
+            const playerList = document.getElementById('playerList');
+            playerList.innerHTML = '';
+
+            const meTag = document.createElement('span');
+            meTag.className = 'player-tag me';
+            meTag.textContent = playerName + ' (我)';
+            playerList.appendChild(meTag);
+
+            const otherTag = document.createElement('span');
+            otherTag.className = 'player-tag';
+            otherTag.textContent = '玩家' + Math.floor(Math.random() * 1000);
+            playerList.appendChild(otherTag);
+
+            setTimeout(() => {
+                gameLevels = shuffleArray(allLevels).slice(0, 10);
+                currentLevelIndex = 0;
+                score = 0;
+                document.getElementById('onlinePanel').classList.remove('show');
+                renderLevel();
+                updateAttempts();
+            }, 1500);
+        }
+
+        function generateRoomId() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        function renderLevel() {
+            const level = gameLevels[currentLevelIndex];
+
+            document.getElementById('levelDisplay').textContent = '第' + (currentLevelIndex + 1) + '题';
+            document.getElementById('scoreDisplay').textContent = score;
+
+            document.getElementById('topEmoji').textContent = level.topEmoji;
+            document.getElementById('topText').textContent = level.topText;
+            document.getElementById('bottomEmoji').textContent = level.bottomEmoji;
+
+            const blankArea = document.getElementById('blankArea');
+            blankArea.innerHTML = '';
+            for (let i = 0; i < level.len; i++) {
+                const line = document.createElement('span');
+                line.className = 'blank-line';
+                blankArea.appendChild(line);
+            }
+
+            guessHistory = [];
+            attemptsLeft = 8;
+            usedHint = false;
+            document.getElementById('guessHistory').innerHTML = '';
+            document.getElementById('hintBtn').disabled = false;
+            document.getElementById('chineseInput').value = '';
+
+            updateAttempts();
+        }
+
+        function updateAttempts() {
+            document.getElementById('attemptsCount').textContent = attemptsLeft;
+
+            const dotsContainer = document.getElementById('attemptsDots');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < 8; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'attempt-dot' + (i >= attemptsLeft ? ' used' : '');
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        // ===== 中文输入提交 =====
+        function submitChineseGuess() {
+            const input = document.getElementById('chineseInput');
+            const guess = input.value.trim();
+            const level = gameLevels[currentLevelIndex];
+
+            if (!guess || guess.length !== level.len) {
+                shakeInput();
+                return;
+            }
+
+            const answer = level.answer;
+            const isCorrect = guess === answer;
+
+            // 计算颜色
+            const statuses = calculateColors(guess, answer);
+
+            // 添加到历史
+            addGuessToHistory(guess, statuses);
+
+            if (isCorrect) {
+                score += attemptsLeft * 10 + (usedHint ? 0 : 20);
+                totalSolved++;
+                if (score > bestScore) bestScore = score;
+                saveProgress();
+                setTimeout(() => showWinModal(), 600);
+            } else {
+                attemptsLeft--;
+                updateAttempts();
+
+                if (attemptsLeft <= 0) {
+                    setTimeout(() => showLoseModal(), 600);
+                } else {
+                    input.value = '';
+                    shakeInput();
+                }
+            }
+        }
+
+        function calculateColors(guess, answer) {
+            const statuses = [];
+            const answerUsed = new Array(answer.length).fill(false);
+
+            // 第一遍：标记位置正确的
+            for (let i = 0; i < guess.length; i++) {
+                if (guess[i] === answer[i]) {
+                    statuses[i] = 'correct';
+                    answerUsed[i] = true;
+                } else {
+                    statuses[i] = null;
+                }
+            }
+
+            // 第二遍：标记位置不对的
+            for (let i = 0; i < guess.length; i++) {
+                if (statuses[i]) continue;
+
+                let found = false;
+                for (let j = 0; j < answer.length; j++) {
+                    if (!answerUsed[j] && guess[i] === answer[j]) {
+                        statuses[i] = 'present';
+                        answerUsed[j] = true;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    statuses[i] = 'absent';
+                }
+            }
+
+            return statuses;
+        }
+
+        function addGuessToHistory(guess, statuses) {
+            const historyContainer = document.getElementById('guessHistory');
+            const row = document.createElement('div');
+            row.className = 'guess-row';
+
+            const guessChars = guess.split('');
+
+            guessChars.forEach((char, i) => {
+                const cell = document.createElement('div');
+                cell.className = 'guess-cell ' + statuses[i];
+                cell.textContent = char;
+                row.appendChild(cell);
+            });
+
+            historyContainer.appendChild(row);
+            historyContainer.scrollTop = historyContainer.scrollHeight;
+
+            guessHistory.push({ guess, statuses });
+        }
+
+        function shakeInput() {
+            const input = document.getElementById('chineseInput');
+            input.style.animation = 'shake 0.5s';
+            setTimeout(() => { input.style.animation = ''; }, 500);
+        }
+
+        function clearChineseInput() {
+            document.getElementById('chineseInput').value = '';
+        }
+
+        function showHint() {
+            if (usedHint) return;
+            const level = gameLevels[currentLevelIndex];
+            document.getElementById('hintText').textContent = '第一个字是「' + level.hintChar + '」';
+            document.getElementById('hintModal').classList.add('show');
+            usedHint = true;
+            document.getElementById('hintBtn').disabled = true;
+        }
+
+        function closeHintModal() {
+            document.getElementById('hintModal').classList.remove('show');
+        }
+
+        function showWinModal() {
+            const level = gameLevels[currentLevelIndex];
+            document.getElementById('winAnswer').textContent = level.answer;
+            document.getElementById('winExplain').textContent = level.explanation;
+
+            const stars = Math.ceil(attemptsLeft / 3);
+            document.getElementById('star1').classList.toggle('active', stars >= 1);
+            document.getElementById('star2').classList.toggle('active', stars >= 2);
+            document.getElementById('star3').classList.toggle('active', stars >= 3);
+
+            document.getElementById('winModal').classList.add('show');
+        }
+
+        function showLoseModal() {
+            const level = gameLevels[currentLevelIndex];
+            document.getElementById('loseAnswer').textContent = level.answer;
+            document.getElementById('loseExplain').textContent = level.explanation;
+            document.getElementById('loseModal').classList.add('show');
+        }
+
+        function nextLevel() {
+            document.getElementById('winModal').classList.remove('show');
+            currentLevelIndex++;
+
+            if (currentLevelIndex >= gameLevels.length) {
+                document.getElementById('finalScore').textContent = '最终得分: ' + score + ' | 解谜: ' + currentLevelIndex + '题';
+                document.getElementById('completeModal').classList.add('show');
+                return;
+            }
+
+            renderLevel();
+        }
+
+        function retryLevel() {
+            document.getElementById('loseModal').classList.remove('show');
+            renderLevel();
+        }
+
+        function showAnswerThenNext() {
+            document.getElementById('loseModal').classList.remove('show');
+            currentLevelIndex++;
+
+            if (currentLevelIndex >= gameLevels.length) {
+                document.getElementById('finalScore').textContent = '最终得分: ' + score + ' | 解谜: ' + (currentLevelIndex - 1) + '题';
+                document.getElementById('completeModal').classList.add('show');
+            } else {
+                renderLevel();
+            }
+        }
+
+        function restartGame() {
+            document.getElementById('completeModal').classList.remove('show');
+            gameLevels = shuffleArray(allLevels).slice(0, 20);
+            currentLevelIndex = 0;
+            score = 0;
+            renderLevel();
+        }
+
+        function shareGame() {
+            const text = '我在「让我康康」第' + (currentLevelIndex + 1) + '题，还剩' + attemptsLeft + '次机会，快来挑战！';
+            if (navigator.share) {
+                navigator.share({ title: '让我康康', text: text });
+            } else {
+                alert('复制分享内容：' + text);
+            }
+        }
+
+        // 键盘事件
+        document.getElementById('chineseInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                submitChineseGuess();
+            }
+        });
+
+        initGame();
+    </script>
+</body>
+</html>
